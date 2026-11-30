@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Service
+metadata:
+  # Este nome e o host que o conexao.php usa para chegar no banco
+  name: mysql-connection
+spec:
+  type: ClusterIP
+  selector:
+    app: mysql
+  ports:
+    - port: 3306
+      targetPort: 3306
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: php
+spec:
+  type: LoadBalancer
+  selector:
+    app: php
+  ports:
+    - port: 80
+      targetPort: 80

@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+  labels:
+    app: mysql
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: previatt0/projeto-database:1.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3306
+          # Os valores abaixo devem bater com o dockerfile do database e com o conexao.php
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              value: "Senha123"
+            - name: MYSQL_DATABASE
+              value: "meubanco"
+          # Sem volume persistente: se o pod reiniciar, os dados sao perdidos
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: php
+  labels:
+    app: php
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: php
+  template:
+    metadata:
+      labels:
+        app: php
+    spec:
+      # Distribui as replicas entre os nos (2 por no num cluster de 3 nos)
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: php
+      containers:
+        - name: php
+          image: previatt0/projeto-backend:1.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
